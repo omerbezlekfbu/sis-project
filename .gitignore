@@ -1,0 +1,27 @@
+# Build output
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.out
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+
+# Environment / secrets
+.env
+
+# Logs
+*.log
+logs/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
