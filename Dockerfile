@@ -29,8 +29,9 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 # ---------- 2. Runtime stage ----------
 FROM ubuntu:26.04
 
+# libpqxx is linked statically (see CMakeLists.txt), so only libpq is needed
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpqxx-7.10 \
+    && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 # Run as a normal user instead of root
