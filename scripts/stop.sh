@@ -3,7 +3,9 @@
 # stop.sh - Stop the Student Information System
 #
 # Stops and removes the application and database containers
-# and removes the Docker network. The data volume is kept.
+# and removes the Docker network. The data volume is kept,
+# so the student records are still there on the next start.
+# (Use reset.sh to remove the volume as well.)
 #
 # Usage: ./scripts/stop.sh
 
@@ -14,9 +16,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 # Load environment variables from .env if it exists
-if [[ -f "$PROJECT_ROOT/.env" ]]; then
-    # shellcheck disable=SC1091
-    source "$PROJECT_ROOT/.env"
+ENV_FILE="$PROJECT_ROOT/.env"
+if [[ -f "$ENV_FILE" ]]; then
+    # shellcheck disable=SC1090
+    source "$ENV_FILE"
 fi
 
 # Default configuration (can be overridden in .env)
@@ -31,23 +34,36 @@ log() {
 cleanup() {
     local exit_code=$?
     if [[ $exit_code -ne 0 ]]; then
-        log "ERROR: stop.sh failed with exit code $exit_code"
+        echo "[stop] stop.sh failed with exit code $exit_code" >&2
     fi
 }
 trap cleanup EXIT
 
+remove_container() {
+    local name="$1"
+    if docker container inspect "$name" >/dev/null 2>&1; then
+        docker rm -f "$name" >/dev/null
+        log "Container '$name' stopped and removed"
+    else
+        log "Container '$name' not found, skipping"
+    fi
+}
+
+remove_network() {
+    if docker network inspect "$NETWORK_NAME" >/dev/null 2>&1; then
+        docker network rm "$NETWORK_NAME" >/dev/null
+        log "Network '$NETWORK_NAME' removed"
+    else
+        log "Network '$NETWORK_NAME' not found, skipping"
+    fi
+}
+
 main() {
     log "Stopping Student Information System..."
-    log "App container: $APP_CONTAINER"
-    log "DB container:  $DB_CONTAINER"
-    log "Network:       $NETWORK_NAME"
-
-    # TODO: stop and remove application container if it exists
-    # TODO: stop and remove PostgreSQL container if it exists
-    # TODO: remove Docker network if it exists
-    # NOTE: the data volume is NOT removed here (see reset.sh)
-
-    log "Skeleton only - stop steps will be added in Week 2."
+    remove_container "$APP_CONTAINER"
+    remove_container "$DB_CONTAINER"
+    remove_network
+    log "Stopped. The data volume was kept."
 }
 
 main "$@"
