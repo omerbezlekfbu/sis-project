@@ -42,7 +42,7 @@ sis-project/
 
 ## Links
 
-- Docker Hub: https://hub.docker.com/r/omerbezlekfbu/sis-project-app (coming soon)
+- Docker Hub: https://hub.docker.com/r/omerbezlekfbu/sis-project-app
 
 ## Author
 
