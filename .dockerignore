@@ -1,0 +1,9 @@
+# Files that are not needed inside the Docker build context
+.git
+.github
+build/
+.env
+*.log
+logs/
+scripts/
+tests/

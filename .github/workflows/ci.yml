@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  shellcheck:
+    name: Lint Bash scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Run shellcheck
+        run: shellcheck scripts/*.sh sis
+
+  build-and-test:
+    name: Build and test (Ubuntu 26.04 + PostgreSQL)
+    runs-on: ubuntu-latest
+    # Same Ubuntu version as the Dockerfile and the development machine
+    container: ubuntu:26.04
+
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_DB: sis_test
+          POSTGRES_USER: sis_user
+          POSTGRES_PASSWORD: ci_password
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sis_user -d sis_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: sis_test
+      DB_USER: sis_user
+      DB_PASSWORD: ci_password
+      SIS_REQUIRE_DB: "1"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config libpqxx-dev libpq-dev libgtest-dev
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSIS_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run unit and integration tests
+        run: ctest --test-dir build --output-on-failure
+
+  docker-image:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t omerbezlekfbu/sis-project-app:ci .
+
+      - name: Smoke test
+        run: docker run --rm omerbezlekfbu/sis-project-app:ci version
