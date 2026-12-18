@@ -33,7 +33,6 @@ POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-change_me}"
 NETWORK_NAME="${NETWORK_NAME:-sis-network}"
 VOLUME_NAME="${VOLUME_NAME:-sis-db-data}"
 DB_CONTAINER="${DB_CONTAINER:-sis-db}"
-APP_CONTAINER="${APP_CONTAINER:-sis-app}"
 APP_IMAGE="${APP_IMAGE:-omerbezlekfbu/sis-project-app}"
 APP_TAG="${APP_TAG:-latest}"
 DB_READY_TIMEOUT="${DB_READY_TIMEOUT:-30}"
@@ -129,17 +128,8 @@ build_app_image() {
 }
 
 run_app() {
-    log "Running application container '$APP_CONTAINER' (database check)..."
-    docker rm -f "$APP_CONTAINER" >/dev/null 2>&1 || true
-    docker run --rm \
-        --name "$APP_CONTAINER" \
-        --network "$NETWORK_NAME" \
-        -e DB_HOST="$DB_CONTAINER" \
-        -e DB_PORT=5432 \
-        -e DB_NAME="$POSTGRES_DB" \
-        -e DB_USER="$POSTGRES_USER" \
-        -e DB_PASSWORD="$POSTGRES_PASSWORD" \
-        "$APP_IMAGE:$APP_TAG" check-db
+    log "Running the application container (database check)..."
+    "$PROJECT_ROOT/sis" check-db
 }
 
 main() {
@@ -156,7 +146,7 @@ main() {
     build_app_image
     run_app
 
-    log "System is up and running."
+    log "System is up and running. Try: ./sis help"
 }
 
 main "$@"
