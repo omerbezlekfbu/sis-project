@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 
 project(sis
-    VERSION 1.0.0
+    VERSION 1.0.1
     DESCRIPTION "Student Information System"
     LANGUAGES CXX)
 

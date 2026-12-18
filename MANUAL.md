@@ -73,12 +73,12 @@ Every change (`add`, `update`, `delete`) runs inside one database transaction. T
 
 ## Logs
 
-Every operation and error is appended to `logs/sis.log` in the project folder:
+Every operation and error is appended to `logs/sis.log` in the project folder (times are in UTC):
 
 ```
-2026-12-18 15:02:11 [INFO] Student 1001 added
-2026-12-18 15:02:40 [WARN] add: a student with ID 1001 already exists (rolled back)
-2026-12-18 15:03:05 [ERROR] list: connection failed: ...
+2026-12-18 12:02:11 UTC [INFO] Student 1001 added
+2026-12-18 12:02:40 UTC [WARN] add: a student with ID 1001 already exists (rolled back)
+2026-12-18 12:03:05 UTC [ERROR] list: connection failed: ...
 ```
 
 ## Scripts
